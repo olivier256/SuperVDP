@@ -56,7 +56,14 @@ void genesis_main(void) {
     for (;;) {
         waitVBlank();
 
+#ifdef AUTOPAD
+        /* make AUTOPAD=0x08 : manette 1 simulée (octet SACBRLDU), pour
+           mesurer sans y toucher ; 0x08 = Droite : la vue parcourt toute
+           la course, de 0 à 448, un pixel par image. */
+        const unsigned pad1 = (AUTOPAD) & COMM_PAD_MASK;
+#else
         const unsigned pad1 = read_pad(0) & COMM_PAD_MASK;
+#endif
         const unsigned pad2 = read_pad(1) & COMM_PAD_MASK;
         commPortAsWord[COMM_PAD1] = (uint16_t)pad1;
         commPortAsWord[COMM_PAD2] = (uint16_t)pad2;
