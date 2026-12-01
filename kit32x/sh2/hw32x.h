@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "comm.h"
+
 /**
  * `barrier()` est une barrière du compilateur : elle interdit à `gcc` de
  * réordonner les accès mémoire de part et d'autre.
@@ -111,14 +113,14 @@ static inline uint32_t getPixelAddr(uint16_t frameBufferWidth, int x, int y) {
 /* ---- Manette ---------------------------------------------------------
      État transmis par le 68000, 1 = appuyé. */
 
-#define HW_PAD_UP 0x01
-#define HW_PAD_DOWN 0x02
-#define HW_PAD_LEFT 0x04
-#define HW_PAD_RIGHT 0x08
-#define HW_PAD_B 0x10
-#define HW_PAD_C 0x20
-#define HW_PAD_A 0x40
-#define HW_PAD_START 0x80
+#define HW_PAD_UP COMM_PAD_UP
+#define HW_PAD_DOWN COMM_PAD_DOWN
+#define HW_PAD_LEFT COMM_PAD_LEFT
+#define HW_PAD_RIGHT COMM_PAD_RIGHT
+#define HW_PAD_B COMM_PAD_B
+#define HW_PAD_C COMM_PAD_C
+#define HW_PAD_A COMM_PAD_A
+#define HW_PAD_START COMM_PAD_START
 
 /* ---- Fonctions (hw32x.c) ---------------------------------------------- */
 

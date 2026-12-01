@@ -1,0 +1,52 @@
+--- a/32x.c
++++ b/32x.c
+@@ -750,3 +750,7 @@
+ 	}
++	if (getenv("BLASTEM_COMM_LOG") && reg >= S32X_COMM_0 && reg <= S32X_COMM_7) {
++		fprintf(stderr, "COMM_WRITE cpu=68K cycle=%u pc=%06X comm=%u old=%04X new=%04X\n",
++			m68k->cycles, (unsigned)(m68k->pc & 0xFFFFFF), reg - S32X_COMM_0, old, new);
++	}
+ 	mars->regs[reg] = new;
+ 	check_cart_map_change(reg, m68k, changes);
+@@ -921,3 +925,4 @@
+ 	case S32X_HINT_CLR:
+ 		s32x_video_run(&mars->video, sh2->cycles / 3);
++		if (getenv("BLASTEM_SFT_LOG") && sh2->main) fprintf(stderr, "HINT_ACK sh2=%u mclk=%u v=%u h=%u\n", sh2->cycles, mars->video.cycle, mars->video.vcounter, mars->video.hcounter);
+ 		if (sh2->main) {
+@@ -975,6 +980,10 @@
+ 	case S32X_PWM_CYCLE:
+ 		s32x_pwm_run(mars, sh2->cycles);
+ 		break;
+ 	}
++	if (getenv("BLASTEM_COMM_LOG") && reg >= S32X_COMM_0 && reg <= S32X_COMM_7) {
++		fprintf(stderr, "COMM_WRITE cpu=SH2%c cycle=%u pc=%08X comm=%u old=%04X new=%04X\n",
++			sh2->main ? 'M' : 'S', sh2->cycles, sh2->pc, reg - S32X_COMM_0, old, new);
++	}
+ 	base[reg] = new;
+ }
+@@ -1004,4 +1013,8 @@
+ 			}
+ 			s32x_video_run(&mars->video, sh2->cycles / 3);
++			if (getenv("BLASTEM_SFT_LOG") && address == 0x0004102) {
++				uint16_t old_shift = mars->video.regs[S32X_VID_SHIFT];
++				fprintf(stderr, "SFT_WRITE sh2=%u mclk=%u v=%u h=%u old=%04X new=%04X\n", sh2->cycles, mars->video.cycle, mars->video.vcounter, mars->video.hcounter, (unsigned)old_shift, (unsigned)((old_shift & 0xFFFE) | (value & 1)));
++			}
+ 			uint32_t wait_cycles = s32x_video_sh2_write(address, &mars->video, value);
+ 			if (wait_cycles) {
+--- a/32x_video.c
++++ b/32x_video.c
+@@ -74,5 +74,6 @@
+ 			if (hint_lines > vid->hint_counter) {
+ 				if (vid->hen || (vid->vcounter + vid->hint_counter + 1 < vblank_start) || (!vid->hint_counter == vid->vcounter == (frame_end - 1))) {
++					if (getenv("BLASTEM_SFT_LOG")) fprintf(stderr, "HINT_CATCHUP target=%u v=%u h=%u\n", target, (unsigned)((vid->vcounter + vid->hint_counter + 1) % frame_end), vid->hcounter);
+ 					vid->main_hint_pending = vid->sub_hint_pending = 1;
+ 				}
+ 				hint_lines -= vid->hint_counter + 1;
+@@ -86,6 +87,7 @@
+ 					if (vid->hint_counter) {
+ 						vid->hint_counter--;
+ 					} else {
++						if (getenv("BLASTEM_SFT_LOG")) fprintf(stderr, "HINT_RAISE mclk=%u v=%u h=%u\n", target - rest + (HBLANK_START - vid->hcounter) * MCLKS_PIXEL, vid->vcounter, HBLANK_START);
+ 						vid->main_hint_pending = vid->sub_hint_pending = 1;
+ 						vid->hint_counter = vid->hint_count;
+ 					}

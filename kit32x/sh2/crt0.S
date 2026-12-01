@@ -18,7 +18,8 @@
 	               et efface COMM0 pour libérer le Slave et le 68000
 	 Slave       : start_slave() attend que COMM0 ne vaille plus 'M_OK',
 	               puis efface COMM2-3
-   Le 68000 écrit ensuite la manette dans COMM4 à chaque image.
+   Après l'amorçage, COMM0 et COMM3 portent les états des manettes 1 et 2 ;
+   COMM4-7 restent réservés aux défilements.
 
    SR.I = 15 masque les interruptions au démarrage. Les vecteurs 69/70
    pointent vers les hooks H_INT/V_INT (acquittement par défaut) ; le Master

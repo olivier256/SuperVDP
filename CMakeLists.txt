@@ -67,7 +67,8 @@ set(SUPERVDP_SOURCES
 	tests/simulator/demo.c
 	${PIXEL_SOURCES}
 )
-set(SUPERVDP_INCLUDES tests/simulator src/sh2 ${CMAKE_CURRENT_BINARY_DIR}/generated)
+set(SUPERVDP_INCLUDES
+	tests/simulator src/sh2 kit32x ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # Avec fenêtre
 if(HAVE_MINIFB)

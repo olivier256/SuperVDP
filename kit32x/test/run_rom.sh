@@ -10,7 +10,9 @@
 # Il faut les BIOS 32X dans le répertoire BIOS (défaut : racine du projet) :
 #   32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN
 # Résultats dans SORTIE : frame_XXXXX.ppm, fs.log (VBlanks, échanges FS),
-# sh2_state.txt (PC des SH2, COMM, FBCR à la fin), puis un résumé.
+# comm.log (écritures COMM), sft.log (H_INT et écritures SFT horodatées),
+# sh2_state.txt (état final),
+# puis les résumés.
 #
 # Attention : en headless, BlastEm compte chaque trame Mega Drive DEUX
 # fois. Ce script double donc -b et la période de capture ; les numéros
@@ -54,11 +56,15 @@ mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 
 cd "$BIOS"    # BlastEm cherche les BIOS dans le répertoire courant
-SDL_AUDIODRIVER=dummy BLASTEM_FS_LOG=1 BLASTEM_SH2_STATE=1 \
+SDL_AUDIODRIVER=dummy BLASTEM_FS_LOG=1 BLASTEM_SFT_LOG=1 BLASTEM_COMM_LOG=1 BLASTEM_SH2_STATE=1 \
   BLASTEM_DUMP_DIR="$OUT" BLASTEM_DUMP_EVERY=$((EVERY * 2)) \
   timeout 600 "$BLASTEM" -b $((FRAMES * 2)) -m 32x "$ROM" \
   > "$OUT/stdout.txt" 2> "$OUT/stderr.txt" || true
 grep -E "^(FS|VBLK)" "$OUT/stderr.txt" > "$OUT/fs.log" || true
-grep -A2 "^master PC" "$OUT/stderr.txt" > "$OUT/sh2_state.txt" || true
+grep "^COMM_WRITE" "$OUT/stderr.txt" > "$OUT/comm.log" || true
+grep -E "^(HINT_RAISE|HINT_CATCHUP|HINT_ACK|SFT_WRITE)" \
+  "$OUT/stderr.txt" > "$OUT/sft.log" || true
+grep -A6 "^M68K PC" "$OUT/stderr.txt" > "$OUT/sh2_state.txt" || true
 python3 -I "$HERE/fs_stats.py" "$OUT/fs.log"
+python3 -I "$HERE/sft_stats.py" "$OUT/sft.log"
 cat "$OUT/sh2_state.txt"

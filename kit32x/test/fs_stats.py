@@ -1,23 +1,30 @@
-"""Résume fs.log (BlastEm instrumenté) : images/s et ligne de fin du dessin.
+"""Résume fs.log (BlastEm instrumenté) : échanges FS et ligne de fin du dessin.
 
 Chaque « FS demande v=N » est l'écriture de FS par le Master : le dessin
-de l'image est fini à la ligne N. Un échange par VBlank = 60 images/s.
+de l'image est fini à la ligne N. Seuls les échanges validés au VBlank
+servent à estimer la cadence; les échanges immédiats de démarrage sont exclus.
 """
 import sys
 
-vblanks = swaps = 0
+vblanks = vblank_swaps = immediate_swaps = 0
 requests = []
 for line in open(sys.argv[1]):
     if line.startswith("VBLK debut"):
         vblanks += 1
-    elif line.startswith("FS swap"):
-        swaps += 1
+    elif line.startswith("FS swap au VBlank"):
+        vblank_swaps += 1
+    elif line.startswith("FS swap immediat"):
+        immediate_swaps += 1
     elif line.startswith("FS demande"):
         requests.append(int(line.split("v=")[1]))
 
-print(f"VBlanks 32X : {vblanks}   échanges de frame buffer : {swaps}")
-if vblanks:
-    print(f"images/s (60 Hz) : {60 * swaps / vblanks:.1f}")
+print(f"VBlanks 32X : {vblanks}   échanges au VBlank : {vblank_swaps}   "
+      f"immédiats : {immediate_swaps}")
+if vblanks and vblank_swaps:
+    print(f"cadence estimée (hypothèse 60 Hz) : "
+          f"{60 * vblank_swaps / vblanks:.1f} images/s")
+else:
+    print("cadence : non mesurable (aucun échange au VBlank)")
 if requests:
     tail = requests[len(requests) // 2:]   # ignorer le démarrage
     print(f"ligne de la demande d'échange (seconde moitié) : "

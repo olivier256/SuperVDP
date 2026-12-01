@@ -1,10 +1,14 @@
 #include <stdint.h>
 
+#include "comm.h"
+
 #define SCREEN_WIDTH 320
 #define VDP_VBLANK 0x0008
 
-static volatile uint16_t *const commPort =
+static volatile uint16_t *const commPortAsWord =
     (volatile uint16_t *)0x00A15120;
+extern unsigned read_pad(unsigned player);
+
 static volatile uint16_t *const vdpControlAsWord =
     (volatile uint16_t *)0x00C00004;
 static volatile uint32_t *const vdpControlAsLong =
@@ -32,6 +36,10 @@ static int scaleScroll(int value) {
     return result;
 }
 
+static int clampScroll(int value, int max) {
+    return value < 0 ? 0 : (value > max ? max : value);
+}
+
 static void waitVBlank(void) {
     while (*vdpControlAsWord & VDP_VBLANK) {
     }
@@ -44,24 +52,25 @@ void genesis_main(void) {
 
     int scrollA = 0;
     const int maxA = 768 - SCREEN_WIDTH;
-    int direction = 1;
 
     for (;;) {
         waitVBlank();
 
-        scrollA += direction;
-        if (scrollA >= maxA) {
-            scrollA = maxA;
-            direction = -1;
-        } else if (scrollA <= 0) {
-            scrollA = 0;
-            direction = 1;
-        }
+        const unsigned pad1 = read_pad(0) & COMM_PAD_MASK;
+        const unsigned pad2 = read_pad(1) & COMM_PAD_MASK;
+        commPortAsWord[COMM_PAD1] = (uint16_t)pad1;
+        commPortAsWord[COMM_PAD2] = (uint16_t)pad2;
+
+        const int speed = (pad1 & COMM_PAD_C) ? 4 : 1;
+        const int scrollStep =
+            (pad1 & COMM_PAD_RIGHT) ? ((pad1 & COMM_PAD_LEFT) ? 0 : speed) :
+            (pad1 & COMM_PAD_LEFT) ? -speed : 0;
+        scrollA = clampScroll(scrollA + scrollStep, maxA);
         const int scrollB = scaleScroll(scrollA);
 
-        commPort[4] = (uint16_t)scrollA;
-        commPort[5] = (uint16_t)scrollB;
-        commPort[6] = 0;
-        commPort[7] = 0;
+        commPortAsWord[COMM_HSCROLL_A] = (uint16_t)scrollA;
+        commPortAsWord[COMM_HSCROLL_B] = (uint16_t)scrollB;
+        commPortAsWord[COMM_VSCROLL_A] = 0;
+        commPortAsWord[COMM_VSCROLL_B] = 0;
     }
 }

@@ -9,8 +9,8 @@
    SuperVDP : moteur de deux plans de tiles pour la 32X.
 
    La 32X se conduit comme un VDP pour le 68000 :
-   - le 68000 écrit les défilements dans les registres COMM 4 à 7
-     (voir shared.h) ;
+   - le 68000 écrit les manettes dans COMM0/3 et les défilements dans
+     COMM4 à 7 (voir comm.h) ;
    - les deux SH2 dessinent chaque image : plan A (devant, index 0
      transparent) sur plan B (derrière), une ligne sur deux chacun.
 
