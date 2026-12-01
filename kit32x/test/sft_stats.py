@@ -25,6 +25,21 @@ print(
 )
 print(f"Écritures SFT Master: {len(writes)}")
 
+frame_acks = [
+    data for name, data in events
+    if name == "HINT_ACK" and data.get("v") == 0
+]
+frame_periods = [
+    (later["sh2"] - earlier["sh2"]) & 0xFFFFFFFF
+    for earlier, later in zip(frame_acks, frame_acks[1:])
+]
+if frame_periods:
+    print(
+        "Période mesurée entre H_INT ligne 0 (cycles SH2) : "
+        f"min {min(frame_periods)}, max {max(frame_periods)}, "
+        f"moyenne {sum(frame_periods) / len(frame_periods):.1f}"
+    )
+
 on_time = late = other = missing = skipped_vblank = 0
 latencies = []
 write_cursor = 0

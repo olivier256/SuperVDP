@@ -86,10 +86,12 @@
  			if (elapsed >= exit_after) {
 +				if (gen->mars && getenv("BLASTEM_SH2_STATE")) {
 +					s32x *m = gen->mars;
-+					fprintf(stderr, "M68K PC=%06X ADAPT_CTRL=%04X\n",
-+						(unsigned)(gen->m68k->pc & 0xFFFFFF), (unsigned)m->regs[S32X_ADAPT_CTRL]);
++					fprintf(stderr, "M68K PC=%06X ADAPT_CTRL=%04X SH2_INT_CTRL=%04X\n",
++						(unsigned)(gen->m68k->pc & 0xFFFFFF), (unsigned)m->regs[S32X_ADAPT_CTRL], (unsigned)m->sh2_regs[S32X_SH2_INT_CTRL]);
 +					fprintf(stderr, "master PC=%08X PR=%08X SR=%08X  slave PC=%08X PR=%08X SR=%08X\n",
 +						m->main->pc, m->main->pr, m->main->sr, m->sub->pc, m->sub->pr, m->sub->sr);
++					fprintf(stderr, "master IRQ vector=%u priority=%u cycle=%08X  slave IRQ vector=%u priority=%u cycle=%08X\n",
++						m->main->int_vector, m->main->int_priority, m->main->int_cycle, m->sub->int_vector, m->sub->int_priority, m->sub->int_cycle);
 +					fprintf(stderr, "master VBR=%08X GBR=%08X SP=%08X R0=%08X R1=%08X R2=%08X R3=%08X\n",
 +						m->main->vbr, m->main->gbr, m->main->gpr[15], m->main->gpr[0], m->main->gpr[1], m->main->gpr[2], m->main->gpr[3]);
 +					fprintf(stderr, "slave  VBR=%08X GBR=%08X SP=%08X R0=%08X R1=%08X R2=%08X R3=%08X\n",
@@ -109,10 +111,12 @@
  			if (elapsed >= exit_after) {
 +				if (gen->mars && getenv("BLASTEM_SH2_STATE")) {
 +					s32x *m = gen->mars;
-+					fprintf(stderr, "M68K PC=%06X ADAPT_CTRL=%04X\n",
-+						(unsigned)(gen->m68k->pc & 0xFFFFFF), (unsigned)m->regs[S32X_ADAPT_CTRL]);
++					fprintf(stderr, "M68K PC=%06X ADAPT_CTRL=%04X SH2_INT_CTRL=%04X\n",
++						(unsigned)(gen->m68k->pc & 0xFFFFFF), (unsigned)m->regs[S32X_ADAPT_CTRL], (unsigned)m->sh2_regs[S32X_SH2_INT_CTRL]);
 +					fprintf(stderr, "master PC=%08X PR=%08X SR=%08X  slave PC=%08X PR=%08X SR=%08X\n",
 +						m->main->pc, m->main->pr, m->main->sr, m->sub->pc, m->sub->pr, m->sub->sr);
++					fprintf(stderr, "master IRQ vector=%u priority=%u cycle=%08X  slave IRQ vector=%u priority=%u cycle=%08X\n",
++						m->main->int_vector, m->main->int_priority, m->main->int_cycle, m->sub->int_vector, m->sub->int_priority, m->sub->int_cycle);
 +					fprintf(stderr, "master VBR=%08X GBR=%08X SP=%08X R0=%08X R1=%08X R2=%08X R3=%08X\n",
 +						m->main->vbr, m->main->gbr, m->main->gpr[15], m->main->gpr[0], m->main->gpr[1], m->main->gpr[2], m->main->gpr[3]);
 +					fprintf(stderr, "slave  VBR=%08X GBR=%08X SP=%08X R0=%08X R1=%08X R2=%08X R3=%08X\n",

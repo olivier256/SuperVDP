@@ -85,6 +85,8 @@ boot:
         .long   0x06000120              | VBR du Slave
 
 | ---- ICD (Sega), 1040 octets ---------------------------------------------
+| La cartouche embarque l'ICD complet a 0x3F0 ; le BIOS SH2 compare
+| ses 1024 derniers octets, a partir de 0x400.
 
         .org    0x3F0
 icd:

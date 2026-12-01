@@ -1,0 +1,9 @@
+--- a/sh2.cpu
++++ b/sh2.cpu
+@@ -235,4 +235,7 @@
+ sh2_reset
++	prefetch_full = 0
++	delay_slot = 0
++	did_mem = 0
+ 	sr = 0xF0
+ 	int_cycle = 0xFFFFFFFF

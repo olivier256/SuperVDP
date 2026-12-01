@@ -4,7 +4,7 @@
 #   - dépendances Ubuntu (SDL2, GLEW, zlib) ;
 #   - sources du tag v1.0.0 depuis retrodev.com ;
 #   - patch d'instrumentation (captures PPM, journal FS/VBlank, timing
-#     H_INT/SFT et état SH2) ;
+#     H_INT/SFT et état SH2), plus correction du pipeline au reset SH2 ;
 #   - compilation sans Nuklear, zstd ni lzma (sans OpenGL ne compile pas).
 # Usage : setup_blastem.sh [répertoire]   (défaut : ~/emu)
 # Résultat : <répertoire>/blastem-v1.0.0/blastem
@@ -25,6 +25,9 @@ fi
 cd blastem-v1.0.0
 if ! grep -q "BLASTEM_FS_LOG" 32x_video.c; then
   patch -p1 < "$HERE/blastem-1.0.0-instrumentation.patch"
+fi
+if ! grep -A12 '^sh2_reset$' sh2.cpu | grep -q "prefetch_full = 0"; then
+  patch -p1 < "$HERE/blastem-1.0.0-reset.patch"
 fi
 if grep -q "SFT_WRITE" 32x.c && grep -q "HINT_ACK" 32x.c && \
    grep -q "COMM_WRITE" 32x.c && \
