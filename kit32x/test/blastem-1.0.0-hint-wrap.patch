@@ -1,0 +1,31 @@
+--- a/32x_video.c
++++ b/32x_video.c
+@@ -516,9 +516,18 @@
+ 		frame_end = 262;
+ 	}
+ 	uint16_t next_hint_line = video->vcounter + video->hint_counter;
+-	if (video->hcounter > HBLANK_START) {
++	//at HBLANK_START, s32x_video_run has already raised (or skipped) the
++	//HINT of this line: the next one can only be on a later line
++	if (video->hcounter >= HBLANK_START) {
+ 		next_hint_line++;
+ 	}
++	if (next_hint_line >= frame_end) {
++		//on the last line of the frame, the next HINT is in the next frame:
++		//without this wrap, the line was taken as part of vblank and the
++		//cycle count below underflowed, so HINT fired again and again
++		//until line 0
++		next_hint_line -= frame_end;
++	}
+ 	uint32_t cycles;
+ 	if ((next_hint_line < vblank_start - 1) || video->hen) {
+ 		cycles = video->hint_counter * MCLKS_LINE;
+@@ -528,7 +537,7 @@
+ 			cycles += MCLKS_LINE;
+ 		}
+ 	}
+-	if (video->hcounter <= HBLANK_START) {
++	if (video->hcounter < HBLANK_START) {
+ 		//just add cycles left to HBLANK_START
+ 		return cycles + (HBLANK_START - video->hcounter) * MCLKS_PIXEL;
+ 	} else if (video->hcounter <= HSYNC_START) {

@@ -80,6 +80,15 @@ void master_vint(void) {
 
 void master_hint(void) {
     clearHorizontalInterrupt();
+    /* Seules comptent les H_INT du HBlank d'une ligne affichée : elles
+       posent le SFT de la ligne suivante. Celle de la ligne -1 (fin du
+       VBlank, levée même sans HEN) arrive avant la ligne 0, dont V_INT a
+       déjà posé le SFT : comptée, elle consommerait lineShift[1] et tout
+       l'écran serait décalé d'une ligne. Une H_INT reprise à tort (BlastEm
+       1.0.0 en lève plusieurs en fin de VBlank) ne décale plus rien. */
+    if ((*frameBufferControlRegister & (HW32X_FBCR_VBLK | HW32X_FBCR_HBLK)) !=
+        HW32X_FBCR_HBLK)
+        return;
     const int line = nextShiftLine;
     if (line < screenLines) {
         *screenShiftRegister = shownShift[line] & 1;

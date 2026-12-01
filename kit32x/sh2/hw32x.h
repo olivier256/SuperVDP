@@ -57,6 +57,7 @@ static volatile uint16_t *const horizontalInterruptClearRegister =
     (volatile uint16_t *)0x20004018;
 
 #define HW32X_FBCR_VBLK 0x8000
+#define HW32X_FBCR_HBLK 0x4000
 #define HW32X_FBCR_FS 0x0001
 #define HW32X_INTMASK_H 0x0004
 #define HW32X_INTMASK_V 0x0008
