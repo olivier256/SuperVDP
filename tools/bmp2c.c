@@ -1,6 +1,6 @@
 /* =========================================================================
    bmp2c : convertit des images BMP 8 bits indexées en données C pour le
-   moteur SuperVDP (voir supervdp/assets_types.h).
+   moteur SuperVDP (voir src/sh2/assets_types.h).
 
    Usage : bmp2c MANIFESTE SORTIE
      Produit SORTIE.h et SORTIE.c.
@@ -13,7 +13,7 @@
    variable 'asset_<nom>' (Tilemap pour un plan, Sprite pour un sprite).
 
    - Plan : l'image entière du niveau. Elle est découpée en tiles de
-     TILE_SIZE x TILE_SIZE pixels (16 x 16, voir supervdp/assets_types.h) ;
+     TILE_SIZE x TILE_SIZE pixels (16 x 16, voir src/sh2/assets_types.h) ;
      les tiles identiques ne sont gardées qu'une fois, et tous les plans
      partagent le même jeu de tiles (asset_tiles, 65 535 au plus).
      Largeur et hauteur : des multiples de TILE_SIZE, sans autre

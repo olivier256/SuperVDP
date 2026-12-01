@@ -9,8 +9,8 @@
 #    doit être identique, octet pour octet, à l'image de référence
 #    calculée par test_compose pour les défilements attendus.
 #    Le simulateur tourne en temps réel : environ 20 secondes en tout.
-#    Chaque routine d'interruption est attendue jusqu'à son retour
-#    (pixel/platform_headless.c) : le résultat ne dépend pas de la charge
+#    chaque routine d'interruption est attendue jusqu'à son retour
+#    (tests/simulator/platform_headless.c) : le résultat ne dépend pas de la charge
 #    de la machine.
 # =========================================================================
 set -e

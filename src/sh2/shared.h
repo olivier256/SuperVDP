@@ -6,7 +6,7 @@
 /* =========================================================================
    Ce que se partagent les trois processeurs.
 
-   1. Registres COMM (pixel/interface.h) : 8 mots visibles du 68000 et des
+   1. Registres COMM (kit32x/sh2/hw32x.h) : 8 mots visibles du 68000 et des
       deux SH2, sans cache. SuperVDP s'en sert comme des registres d'un
       VDP : le 68000 y écrit les défilements, les SH2 dessinent.
    2. La scène de l'image en cours (Scene) : relevée par le Master au

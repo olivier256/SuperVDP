@@ -31,22 +31,16 @@
 				]
 			},
 			{
-				"label": "Lancer la démo",
+				"label": "Tests hôte",
 				"type": "shell",
-				"command": "make run",
-				"problemMatcher": []
-			},
-			{
-				"label": "Lancer la démo avec VDP_STATS",
-				"type": "shell",
-				"command": "make stats",
-				"problemMatcher": []
-			},
-			{
-				"label": "Tests",
-				"type": "shell",
-				"command": "make test",
+				"command": "make test-host",
 				"group": "test",
+				"problemMatcher": []
+			},
+			{
+				"label": "Tester la ROM dans BlastEm",
+				"type": "shell",
+				"command": "make test-rom",
 				"problemMatcher": []
 			}
 		]

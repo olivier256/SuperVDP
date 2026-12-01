@@ -1,9 +1,9 @@
 #!/bin/sh
 # =========================================================================
 # Banc sh2cycles : mesure le temps de compose_line compilé pour SH2, et
-# étalonne le modèle de coûts du simulateur (supervdp/cost.h).
+# étalonne le modèle de coûts du simulateur (src/sh2/cost.h).
 #
-# 1. Compile supervdp/compose.c pour SH2 (sh-elf-gcc -m2, -O2, sans les
+# 1. Compile src/sh2/compose.c pour SH2 (sh-elf-gcc -m2, -O2, sans les
 #    compteurs), avec le banc bench.c, aux adresses de la 32X.
 # 2. L'exécute sous qemu-sh4eb avec le greffon sh2cycles, qui applique le
 #    modèle de temps du SH2 (cycles par instruction, branchements,
@@ -49,13 +49,13 @@ T=tools/sh2cycles
 mkdir -p "$OUT"
 
 # Images de la démo, converties par bmp2c compilé pour l'hôte
-cc -std=c99 -O2 -Isupervdp -o "$OUT/bmp2c" tools/bmp2c.c
+cc -std=c99 -O2 -Isrc/sh2 -o "$OUT/bmp2c" tools/bmp2c.c
 "$OUT/bmp2c" demo/assets/assets.txt "$OUT/demo_assets" 2>/dev/null
 
-INC="-Ipixel -Isupervdp -I$T -I$OUT"
+INC="-Itests/simulator -Isrc/sh2 -I$T -I$OUT"
 
 # ---- Hôte : compteurs du modèle -------------------------------------------
-cc -std=c99 -O2 -Wall $INC -o "$OUT/costs" $T/costs.c supervdp/compose.c \
+cc -std=c99 -O2 -Wall $INC -o "$OUT/costs" $T/costs.c src/sh2/compose.c \
   "$OUT/demo_assets.c"
 "$OUT/costs" 0 >"$OUT/costs_master.csv"
 "$OUT/costs" 1 >"$OUT/costs_slave.csv"
@@ -80,14 +80,14 @@ CFLAGS="-m2 -mb -O2 -std=c99 -ffreestanding -fno-builtin -Wall $INC"
 ASM_OBJECTS=""
 if [ "${ASM:-1}" = 1 ]; then
   CFLAGS="$CFLAGS -DSUPERVDP_ASM=1"
-  "${SH_ELF}gcc" -m2 -mb -Wa,--isa=sh2 $INC -c supervdp/merge_sh2.S \
+  "${SH_ELF}gcc" -m2 -mb -Wa,--isa=sh2 $INC -c src/sh2/merge_sh2.S \
     -o "$OUT/merge_sh2.o"
   ASM_OBJECTS="$OUT/merge_sh2.o"
   echo "Assembleur SH2 : fusion par merge_sh2.S (ASM=0 pour tout en C)"
 else
   echo "Tout en C (sans SUPERVDP_ASM)"
 fi
-"${SH_ELF}gcc" $CFLAGS -c supervdp/compose.c -o "$OUT/compose.o"
+"${SH_ELF}gcc" $CFLAGS -c src/sh2/compose.c -o "$OUT/compose.o"
 for cpu in master slave; do
   first=0
   [ $cpu = slave ] && first=1

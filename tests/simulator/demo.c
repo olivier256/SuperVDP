@@ -6,7 +6,7 @@
    VDP. Les SH2 ne font que dessiner.
 
    Le 68000 n'est pas émulé : ce programme est en C, appelé par la
-   plate-forme au début de chaque VBlank (voir pixel/game.h). Sur la
+   plate-forme au début de chaque VBlank (voir tests/simulator/game.h). Sur la
    console, ce serait du code 68000 : lecture du port $A10003 (TH haut
    puis TH bas), calculs, puis écritures en $A15120 + 2 x n.
 

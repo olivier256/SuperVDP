@@ -1,6 +1,6 @@
 /* =========================================================================
    Banc sh2cycles, côté hôte : pour chaque image de frames.h et les lignes
-   d'un CPU, les compteurs du modèle de coûts (supervdp/cost.h) et
+   d'un CPU, les compteurs du modèle de coûts (src/sh2/cost.h) et
    l'empreinte des lignes dessinées.
 
    Usage : costs PREMIERE_LIGNE      (0 = Master, 1 = Slave)

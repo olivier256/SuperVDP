@@ -1,6 +1,6 @@
 /* =========================================================================
    Banc sh2cycles, côté SH2 : compose les lignes d'un CPU pour chaque image
-   de frames.h, avec le vrai code de supervdp/compose.c compilé pour SH2
+   de frames.h, avec le vrai code de src/sh2/compose.c compilé pour SH2
    (sans les compteurs du modèle), et marque chaque image pour le greffon
    qemu qui mesure le temps (sh2cycles_plugin.c).
 

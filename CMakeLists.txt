@@ -11,10 +11,10 @@ endif()
 
 find_package(Threads REQUIRED)
 
-# ---- Simulateur 32X « pixel » ----------------------------------------------
-# VDP, interface (COMM, V_INT) et plates-formes : sans rapport avec SuperVDP.
+# ---- Simulateur hôte 32X ---------------------------------------------------
+# Il sert aux tests de SuperVDP ; la ROM console est compilée par Makefile.
 
-set(PIXEL_SOURCES pixel/vdp.c pixel/interface.c)
+set(PIXEL_SOURCES tests/simulator/vdp.c tests/simulator/interface.c)
 
 # Fenêtre : MiniFB (sous-module git). Sans lui, seules les cibles sans
 # fenêtre sont construites (tests, captures).
@@ -35,7 +35,7 @@ endif()
 # ---- Outil : BMP 8 bits -> données C ---------------------------------------
 
 add_executable(bmp2c tools/bmp2c.c)
-target_include_directories(bmp2c PRIVATE supervdp)
+target_include_directories(bmp2c PRIVATE src/sh2)
 target_compile_options(bmp2c PRIVATE -Wall -Wextra)
 
 # ---- Images de la démo -----------------------------------------------------
@@ -55,38 +55,38 @@ add_custom_command(
 
 # Données de la démo, partagées par les exécutables
 add_library(demo_assets STATIC ${DEMO_GENERATED}.c)
-target_include_directories(demo_assets PUBLIC supervdp ${CMAKE_CURRENT_BINARY_DIR}/generated)
+target_include_directories(demo_assets PUBLIC src/sh2 ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # ---- SuperVDP + démo -------------------------------------------------------
 
 set(SUPERVDP_SOURCES
-	supervdp/supervdp.c
-	supervdp/compose.c
-	supervdp/framebuffer.c
-	demo/content.c
-	demo/md68k.c
+	tests/host_runtime.c
+	src/sh2/compose.c
+	src/sh2/framebuffer.c
+	src/sh2/demo_content.c
+	tests/simulator/demo.c
 	${PIXEL_SOURCES}
 )
-set(SUPERVDP_INCLUDES pixel supervdp ${CMAKE_CURRENT_BINARY_DIR}/generated)
+set(SUPERVDP_INCLUDES tests/simulator src/sh2 ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # Avec fenêtre
 if(HAVE_MINIFB)
-	add_executable(supervdp ${SUPERVDP_SOURCES} pixel/platform_minifb.c)
+	add_executable(supervdp ${SUPERVDP_SOURCES} tests/simulator/platform_minifb.c)
 	target_include_directories(supervdp PRIVATE ${SUPERVDP_INCLUDES})
 	target_compile_options(supervdp PRIVATE -Wall -Wextra)
 	target_link_libraries(supervdp PRIVATE demo_assets minifb Threads::Threads)
 	set_target_properties(supervdp PROPERTIES LINKER_LANGUAGE CXX)
 endif()
 
-# Sans fenêtre : tests et captures (voir pixel/platform_headless.c)
-add_executable(supervdp_headless ${SUPERVDP_SOURCES} pixel/platform_headless.c)
+# Sans fenêtre : tests et captures (voir tests/simulator/platform_headless.c)
+add_executable(supervdp_headless ${SUPERVDP_SOURCES} tests/simulator/platform_headless.c)
 target_include_directories(supervdp_headless PRIVATE ${SUPERVDP_INCLUDES})
 target_compile_options(supervdp_headless PRIVATE -Wall -Wextra)
 target_link_libraries(supervdp_headless PRIVATE demo_assets Threads::Threads)
 
 # ---- Tests -----------------------------------------------------------------
 
-add_executable(test_compose tests/test_compose.c supervdp/compose.c)
+add_executable(test_compose tests/test_compose.c src/sh2/compose.c)
 target_include_directories(test_compose PRIVATE ${SUPERVDP_INCLUDES})
 target_compile_options(test_compose PRIVATE -Wall -Wextra)
 target_link_libraries(test_compose PRIVATE demo_assets)

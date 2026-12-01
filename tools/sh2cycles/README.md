@@ -3,16 +3,16 @@
 Le simulateur pixel exécute SuperVDP en code natif : il compte exactement
 les écritures dans le frame buffer, mais pas le temps des SH2. Il affiche
 donc des cycles CPU **estimés**, d'après le modèle de coûts de
-`supervdp/cost.h`. Ce banc donne à ce modèle des valeurs mesurées.
+`src/sh2/cost.h`. Ce banc donne à ce modèle des valeurs mesurées.
 
 ## Ce que fait le banc
 
-1. `supervdp/compose.c` est compilé **pour SH2** (`sh-elf-gcc -m2 -O2`),
+1. `src/sh2/compose.c` est compilé **pour SH2** (`sh-elf-gcc -m2 -O2`),
    sans les compteurs du modèle : c'est le code qui tournera sur la 32X.
    Il est lié aux adresses de la 32X (`bench.ld`) : code, données, tiles
    et pile en SDRAM (0600 0000h), frame buffer en 2400 0000h.
    Par défaut avec `SUPERVDP_ASM=1`, comme sur la console : la fusion
-   passe par l'assembleur `supervdp/merge_sh2.S`, placé lui aussi en RAM
+   passe par l'assembleur `src/sh2/merge_sh2.S`, placé lui aussi en RAM
    interne. Avant la mesure, `test_merge.c` vérifie sur SH2 que
    l'assembleur donne exactement le résultat du C (`mergeSpan`, la
    référence) : 591 520 cas, gardes du tampon comprises. `ASM=0` : tout

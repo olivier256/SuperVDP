@@ -39,7 +39,7 @@
 #define COST_ADD(cost, field, n) ((cost)->field += (uint32_t)(n))
 #else
 #define SUPERVDP_COST_ENABLED 0
-#define COST_ADD(cost, field, n) ((void)0)
+#define COST_ADD(cost, field, n) ((void)(cost))
 #endif
 
 typedef struct {

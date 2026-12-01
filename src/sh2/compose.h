@@ -14,7 +14,7 @@
    16 bits, à une adresse paire. Aucun tampon de ligne : chaque pixel est
    lu une fois, dans le plan qui le montre (voir compose.c).
 
-   Décalage d'écran (SFT, voir pixel/vdp.h) : compose_line choisit pour
+   Décalage d'écran (SFT, voir vdp.h) : compose_line choisit pour
    chaque ligne de la dessiner avec ou sans décalage d'un point, selon ce
    qui coûte le moins (rendre pair le défilement du plan qui fournit le
    plus de mots). Avec décalage, la ligne fait 322 pixels (161 mots) au

@@ -3,8 +3,6 @@
 
 #include <stdint.h>
 
-#include "vdp.h"
-
 /* =========================================================================
    Frame buffer du VDP 32X en mode Packed Pixel (un octet par pixel).
 
@@ -16,8 +14,8 @@
    ne déborde pas sur la suivante. 224 lignes : 72 640 octets sur 128 Ko.
    ========================================================================= */
 
-#define FB_WIDTH VDP_SCREEN_WIDTH
-#define FB_PITCH (VDP_SCREEN_WIDTH + 2)
+#define FB_WIDTH 320
+#define FB_PITCH (FB_WIDTH + 2)
 #define FB_LINE_TABLE_BYTES 512
 
 /* Remplit la table de lignes du frame buffer de dessin */

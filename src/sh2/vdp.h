@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 /* =========================================================================
-   VDP 32X (émulé) : module sans thread.
+   Interface VDP commune au moteur SH2 et au simulateur hôte.
    ========================================================================= */
 
 #define VDP_SCREEN_WIDTH 320

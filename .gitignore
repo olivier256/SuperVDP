@@ -1,5 +1,6 @@
 # Compilation
 /build/
+*.32x
 
 # macOS
 .DS_Store

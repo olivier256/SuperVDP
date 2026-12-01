@@ -213,7 +213,7 @@ static void testRandom(void) {
 /* ---- Image de référence ---------------------------------------------------
  */
 
-/* Même conversion que le simulateur (pixel/vdp.c) */
+/* Même conversion que le simulateur (tests/simulator/vdp.c) */
 static void paletteRGB(uint8_t index, uint8_t rgb[3]) {
     const uint16_t c = asset_palette[index];
     const uint8_t r = c & 0x1F, g = (c >> 5) & 0x1F, b = (c >> 10) & 0x1F;
